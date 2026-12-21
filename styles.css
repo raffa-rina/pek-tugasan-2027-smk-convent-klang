@@ -154,7 +154,7 @@ h2 { font-size: clamp(27px, 4vw, 45px); font-variant: small-caps; margin: 10px 0
 @keyframes sweep-light { 0% { background-position: 100% 0; opacity: 0; } 25% { opacity: .65; } 100% { background-position: 0 0; opacity: 0; } }
 .flip-inner { position: relative; width: 100%; aspect-ratio: .72; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
 .flip-inner.flipped { transform: rotateY(180deg); }
-.flip-side { position: absolute; inset: 0; backface-visibility: hidden; }
+.flip-side { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .flip-side.front { transform: rotateY(180deg); }
 .flip-side.back { position: absolute; }
 .task-card { --tier: #a5c1d1; color: #291b14; background: radial-gradient(ellipse at 45% 25%, #fff4d7, #edd29b 80%, #c99958); border: 3px solid var(--tier); border-radius: 13px; box-shadow: inset 0 0 0 2px #8f612a, inset 0 0 0 5px #ffecbd, 0 0 16px color-mix(in srgb, var(--tier), transparent 30%); padding: clamp(10px, 3vw, 17px); display: flex; flex-direction: column; text-align: center; gap: 5px; overflow: hidden; }
@@ -175,7 +175,7 @@ h2 { font-size: clamp(27px, 4vw, 45px); font-variant: small-caps; margin: 10px 0
   container-type: inline-size;
   aspect-ratio: .72;
   display: grid;
-  grid-template-rows: 5% 19% 39% 6% 18% 8%;
+  grid-template-rows: minmax(0,5fr) minmax(0,19fr) minmax(0,39fr) minmax(0,6fr) minmax(0,18fr) minmax(0,8fr);
   gap: 1%;
 }
 .task-card.flip-side { aspect-ratio: auto; }
@@ -185,7 +185,8 @@ h2 { font-size: clamp(27px, 4vw, 45px); font-variant: small-caps; margin: 10px 0
 .task-card h3 .role-title, .task-card h3 .committee-title { display: block; }
 .task-card h3 .committee-title { font-size: .72em; line-height: 1.12; margin-top: .12em; }
 .task-card p { font-size: 5.1cqw; }
-.task-card .art { height: 100%; aspect-ratio: auto; }
+.task-card .art-frame { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; border-radius: 6px; }
+.task-card .art-frame .art { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: 100%; aspect-ratio: auto; object-fit: cover; }
 .task-card .card-meta { font-size: 4.2cqw; }
 .task-card .field-label { font-size: 4.1cqw; padding: 0 3px; align-content: center; }
 .task-card .card-footer { font-size: 3.5cqw; padding-top: 0; }
