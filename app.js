@@ -293,7 +293,9 @@
     } else {
       title.textContent = card.title;
     }
+    const artFrame = document.createElement('div'); artFrame.className = 'art-frame';
     const art = document.createElement('img'); art.className = 'art'; art.src = 'assets/bidang/' + card.field + '.webp'; art.alt = 'Ilustrasi ' + fields[card.field];
+    artFrame.append(art);
     const field = document.createElement('div'); field.className = 'field-label'; field.textContent = fields[card.field].toUpperCase();
     const desc = document.createElement('p'); desc.textContent = card.description;
     const foot = document.createElement('div'); foot.className = 'card-footer';
@@ -304,7 +306,7 @@
     reference.textContent = 'Rujukan: ' + card.reference.replace(/\bp\.\s*/gi, 'm/s ');
     const year = document.createElement('span'); year.textContent = 'Edisi 2027';
     edition.append(reference,year); foot.append(school,edition);
-    el.append(meta,title,art,field,desc,foot);
+    el.append(meta,title,artFrame,field,desc,foot);
     return el;
   }
   function burst(level, color = null) {
