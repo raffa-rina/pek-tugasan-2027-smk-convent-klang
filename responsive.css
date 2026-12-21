@@ -1,0 +1,72 @@
+/* Susun atur mengikut ruang skrin, termasuk mod landskap dan ruang selamat iOS. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.brand { min-width: 0; }
+.brand .crest, .topbar nav, .topbar .round { flex-shrink: 0; }
+.brand strong, .brand span { overflow-wrap: anywhere; }
+.topbar {
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-left: max(clamp(20px, 5vw, 86px), env(safe-area-inset-left));
+  padding-right: max(clamp(20px, 5vw, 86px), env(safe-area-inset-right));
+}
+#stage { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+#pin-form { display: grid; grid-template-columns: minmax(0,1fr); }
+.pin-boxes { grid-column: 1; grid-row: 2; }
+#pin { position: static; grid-column: 1; grid-row: 2; width: 100%; height: 100%; min-height: 43px; z-index: 1; }
+#pin-form .gold { grid-column: 1; grid-row: 3; }
+dialog {
+  width: min(92vw, 440px);
+  max-width: calc(100% - 20px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(15px, 4vw, 26px);
+}
+.card-download { min-height: 38px; }
+.tear-area .foil { inset: -1% -10%; }
+.tear-area:not(.open):not(.ripping) .pack-under { visibility: hidden; }
+@media (max-width: 799px) {
+  .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 650px; gap: 14px; }
+  .topbar { padding: max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left)); }
+}
+@media (max-width: 650px) {
+  .topbar { padding: max(13px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) 13px max(15px,env(safe-area-inset-left)); gap: 8px; }
+  #stage { padding: 0 max(15px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left)); }
+  .hero { height: clamp(150px,30svh,260px); }
+  .collection-grid { gap: 10px; }
+  .collection-grid .task-card { padding: clamp(8px,2.5vw,15px); border-width: 2px; }
+  .collection-grid .card-footer img { height: 85%; width: auto; max-width: 7cqw; }
+}
+@media (max-width: 559px) {
+  .collection-grid { grid-template-columns: minmax(0,1fr); max-width: 360px; gap: 14px; }
+  .collection-grid .task-card { padding: clamp(10px,3vw,17px); }
+  .flip-stage { width: min(88vw,340px); }
+  .tear-area { width: min(67vw,260px); }
+}
+@media (max-width: 359px) {
+  .brand .crest { width: 28px; height: 36px; }
+  .brand strong { font-size: 15px; }
+  .brand span { font-size: 11px; }
+  .topbar .round { width: 35px; height: 35px; }
+  .topbar nav, .brand { gap: 4px; }
+  .legend { gap: 2px; }
+  .legend-item { font-size: 9px; }
+  .ribbon { padding-inline: 14px; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
+  .topbar { padding-top: max(8px,env(safe-area-inset-top)); padding-bottom: 8px; }
+  .brand .crest { width: 34px; height: 40px; }
+  .login-screen { width: min(100%,760px); display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); align-items: center; gap: 8px 20px; }
+  .login-screen .hero { grid-column: 1; grid-row: 1; height: clamp(125px,36dvh,220px); }
+  .login-screen .title-wrap { grid-column: 2; grid-row: 1; }
+  .login-screen h1 { font-size: clamp(28px,5vw,42px); margin-bottom: 4px; }
+  .login-screen #pin-form { grid-column: 2; grid-row: 2 / 4; }
+  .login-screen .rarity-key { grid-column: 1; grid-row: 2; margin: 0; }
+  .login-screen .text-button { grid-column: 1; grid-row: 3; margin: 0; }
+  .reveal-screen { display: grid; grid-template-columns: minmax(130px,.85fr) minmax(180px,1fr); align-items: center; gap: 8px 20px; max-width: 700px; }
+  .reveal-screen .progress, .reveal-screen h2, .reveal-screen .gold, .reveal-screen .hint { grid-column: 1; margin: 0; }
+  .reveal-screen .flip-stage { grid-column: 2; grid-row: 1 / 5; width: min(100%,300px,max(190px,calc((100dvh - 75px) * .72))); margin: 0 auto; }
+  .pack-screen, .count-screen { display: grid; grid-template-columns: minmax(130px,.85fr) minmax(180px,1fr); align-items: center; gap: 8px 20px; max-width: 700px; }
+  .pack-screen .ribbon, .pack-screen .gold, .pack-screen .hint, .count-screen .ornament, .count-screen h2, .count-screen .gold { grid-column: 1; margin: 0 auto; }
+  .pack-screen .tear-area { grid-column: 2; grid-row: 1 / 4; width: min(72%,198px,calc((100dvh - 75px) * .66)); margin: 0 auto; }
+  .count-screen .fan { grid-column: 2; grid-row: 1 / 4; height: clamp(145px,50dvh,280px); margin: 0 auto; }
+}

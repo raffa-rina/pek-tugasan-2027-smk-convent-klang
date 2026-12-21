@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f21">
+  <title>Pek Tugasan 2027 · SMK Convent Klang</title>
+  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="responsive.css?v=3">
+  <script defer src="access-data.js"></script>
+  <script defer src="card-png.js?v=1"></script>
+  <script defer src="app.js?v=36"></script>
+</head>
+<body>
+  <div class="world" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <img class="crest" src="assets/ui/lambang-sekolah.png?v=2" alt="">
+      <div><strong>SMK Convent Klang</strong><span>Buku Pengurusan 2027</span></div>
+    </div>
+    <nav aria-label="Kawalan aplikasi">
+      <button id="sound" class="round" aria-label="Matikan bunyi" title="Bunyi"></button>
+      <button id="info" class="round" aria-label="Maklumat pratonton" title="Maklumat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>
+      </button>
+      <button id="exit" class="round" aria-label="Kembali ke skrin masuk" title="Keluar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main id="stage">
+    <section id="login" class="screen login-screen">
+      <div class="hero" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="hero-pack"><div class="pack-print"><img src="assets/ui/lambang-sekolah.png?v=2" alt=""><small>BUKU PENGURUSAN</small><b>PEK<br>TUGASAN<br>2027</b></div></div>
+      </div>
+      <div class="title-wrap">
+        <div class="eyebrow"><span>✦</span> BUKU PENGURUSAN <span>✦</span></div>
+        <h1>Pek Tugasan <span>2027</span></h1>
+      </div>
+      <form id="pin-form" autocomplete="off">
+        <label for="pin">Masukkan <strong>4 digit terakhir IC</strong> cikgu</label>
+        <div class="pin-boxes" aria-hidden="true"><i>–</i><i>–</i><i>–</i><i>–</i></div>
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="Empat digit terakhir IC" autocomplete="off" required>
+        <button class="gold" type="submit"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Buka pek saya</button>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+      <div class="rarity-key"><div class="key-title">✦ &nbsp; Tahap kad &nbsp; ✦</div><div id="legend" class="legend"></div></div>
+      <button id="demo-tip" class="text-button">Pratonton 2025 · Lihat PIN contoh</button>
+    </section>
+    <section id="pack" class="screen pack-screen" hidden>
+      <div class="ribbon" id="teacher-name"></div>
+      <div class="tear-area" id="tear-area" tabindex="0" role="button" aria-label="Leret atau tekan untuk mengoyakkan pek">
+        <div class="pack-under card-back"></div>
+        <div class="foil foil-top"></div><div class="foil foil-bottom"></div>
+      </div>
+      <button id="tear" class="gold">✦ &nbsp; Koyak pek</button>
+      <p class="hint">Atau leret pada pek untuk mengoyakkannya</p>
+    </section>
+    <section id="count" class="screen count-screen" hidden>
+      <div class="ornament">✦</div>
+      <h2 id="count-title"></h2>
+      <div id="fan" class="fan" aria-hidden="true"></div>
+      <button id="arrange" class="gold">Menyusun kad &nbsp; ⟳</button>
+    </section>
+    <section id="reveal" class="screen reveal-screen" hidden>
+      <div id="progress" class="progress"></div>
+      <h2 id="reveal-title">Kad Misteri</h2>
+      <div id="flip-stage" class="flip-stage" tabindex="0" aria-label="Kad tugasan"></div>
+      <button id="advance" class="gold">Balikkan kad &nbsp; ⟳</button>
+      <p class="hint" id="reveal-hint">Ketik untuk melihat tugasan</p>
+    </section>
+    <section id="collection" class="screen collection-screen" hidden>
+      <div class="ribbon">Koleksi Tugasan</div>
+      <h2 id="collection-name"></h2>
+      <p id="collection-count" class="hint"></p>
+      <p class="hint collection-motto">Tugasan baharu, semangat baharu!</p>
+      <div id="grid" class="collection-grid"></div>
+      <button id="restart" class="gold">Kembali ke skrin masuk</button>
+      <footer class="collection-note"><span aria-hidden="true">ⓘ</span> Pek Tugasan ini merupakan medium pemudah cara sahaja. Buku Pengurusan Profesional kekal sebagai sumber rujukan rasmi.</footer>
+    </section>
+  </main>
+  <dialog id="modal">
+    <button id="close-modal" class="round close" aria-label="Tutup">×</button>
+    <div id="modal-content"></div>
+  </dialog>
+  <div id="sparks" aria-hidden="true"></div>
+  <noscript>Aplikasi ini memerlukan JavaScript untuk membuka pek.</noscript>
+</body>
+</html>

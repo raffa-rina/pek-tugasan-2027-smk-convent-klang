@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 390" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#b23e43"/><stop offset="1" stop-color="#651d2c"/></radialGradient>
+    <pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 12 0 24 12 12 24Z" fill="none" stroke="#d6a35c" stroke-opacity=".15" stroke-width=".7"/></pattern>
+    <g id="corner" fill="none" stroke="#f1bd68" stroke-width="1.3"><path d="M0 28V0h28M4 22C20 22 22 20 22 4M4 15C15 15 15 9 15 4M7 7l6 6-6 6-6-6Z"/><path d="M4 34q13-3 13-14M34 4q-3 13-14 13"/></g>
+  </defs>
+  <rect width="300" height="390" rx="13" fill="url(#bg)"/>
+  <rect width="300" height="390" rx="13" fill="url(#p)"/>
+  <g fill="none" stroke="#edb866">
+    <rect x="6" y="6" width="288" height="378" rx="12" stroke-width="2"/>
+    <rect x="11" y="11" width="278" height="368" rx="10"/>
+    <path d="M25 40V25h250v15m0 310v15H25v-15" opacity=".8"/>
+  </g>
+  <use href="#corner" x="14" y="14"/><use href="#corner" transform="translate(286 14) scale(-1 1)"/>
+  <use href="#corner" transform="translate(14 376) scale(1 -1)"/><use href="#corner" transform="translate(286 376) scale(-1 -1)"/>
+  <g fill="#f8cf78"><path d="m150 32 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><path d="m150 338 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+</svg>
