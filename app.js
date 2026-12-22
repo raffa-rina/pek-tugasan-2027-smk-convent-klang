@@ -85,6 +85,7 @@
   function audioEngine() {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume().catch(() => {});
+    primeSyncAudio();
     return audio;
   }
   function play(level = 1) {
@@ -105,15 +106,61 @@
       }
     } catch (_) { /* Bunyi pilihan jika pelayar menyokongnya. */ }
   }
-  let rareAudio = null, rareNodes = [];
+  let rareAudio = null, rareNodes = [], syncedSource = null;
+  const syncFiles = ['pek-plastik.mp3', 'legendary-magic.wav', 'legendary-cinematic-impact.wav', 'mythic-cinematic-v2.wav'];
+  const syncBytes = new Map(), syncBuffers = new Map();
+  // Load the short effects ahead of the gesture so playback does not wait for the network.
+  syncFiles.forEach(file => {
+    syncBytes.set(file, fetch('assets/bunyi/' + file).then(r => {
+      if (!r.ok) throw new Error('Audio unavailable');
+      return r.arrayBuffer();
+    }).catch(() => null));
+  });
+  function prepareSyncAudio() {
+    if (!audio) return;
+    syncFiles.forEach(file => {
+      if (syncBuffers.has(file)) return;
+      syncBuffers.set(file, syncBytes.get(file).then(bytes =>
+        bytes ? audio.decodeAudioData(bytes.slice(0)) : null
+      ).catch(() => null));
+    });
+  }
+  const decodedSync = new Map();
+  function primeSyncAudio() {
+    prepareSyncAudio();
+    syncBuffers.forEach((promise, file) => promise.then(buffer => {
+      if (buffer) decodedSync.set(file, buffer);
+    }));
+  }
   function stopRareAudio() {
+    if (syncedSource) {
+      try { syncedSource.stop(); } catch (_) { /* Sudah tamat. */ }
+      syncedSource = null;
+    }
     if (rareAudio) { rareAudio.pause(); rareAudio = null; }
     rareNodes.forEach(node => node.disconnect()); rareNodes = [];
   }
+  function playSyncedFile(file, rate = 1) {
+    if (!soundOn) return;
+    try {
+      const ctx = audioEngine();
+      const buffer = decodedSync.get(file);
+      if (!buffer) { playFile(file, rate); return; }
+      stopRareAudio();
+      const source = ctx.createBufferSource(), gain = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+      source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = 1.45;
+      limiter.threshold.value = -12; limiter.knee.value = 8; limiter.ratio.value = 4;
+      limiter.attack.value = .003; limiter.release.value = .18;
+      source.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
+      rareNodes = [source, gain, limiter]; syncedSource = source;
+      source.onended = () => { if (syncedSource === source) stopRareAudio(); };
+      source.start(ctx.currentTime);
+    } catch (_) { playFile(file, rate); }
+  }
   function playFanfare(level) {
     if (!soundOn) return;
-    const file = level === 4 ? 'legendary-magic.wav' : level === 6 ? 'mythic-electric.wav' : 'epic-astral.wav';
-    playFile(file);
+    const file = level === 4 ? 'legendary-magic.wav' : level === 6 ? 'mythic-cinematic-v2.wav' : 'legendary-cinematic-impact.wav';
+    playSyncedFile(file);
   }
   function playFile(file, rate = 1) {
     if (!soundOn) return;
@@ -222,7 +269,7 @@
       card.style.setProperty('--rise-index', i); card.append(backCenter(true)); rise.append(card);
     }
     area.insertBefore(rise, area.querySelector('.foil-top'));
-    area.classList.add('open'); playFile('pek-plastik.mp3', 1.15);
+    area.classList.add('open'); playSyncedFile('pek-plastik.mp3', 1.15);
     const tearTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 2100;
     setTimeout(() => {
       if (teacher !== currentTeacher || $('pack').hidden) { rise.remove(); return; }
@@ -405,6 +452,25 @@
   }
   $('arrange').addEventListener('click', () => { index = 0; prepareCard(); show('reveal'); play(2); });
   let flying = false;
+  function syncCardImpact(inner, card) {
+    const started = performance.now();
+    const impact = () => {
+      if (!flipped || !inner.isConnected || $('reveal').hidden) return;
+      const transform = getComputedStyle(inner).transform;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const faceVisible = transform !== 'none' && new DOMMatrixReadOnly(transform).m11 <= 0;
+      if (!reduced && !faceVisible && performance.now() - started < 900) {
+        requestAnimationFrame(impact); return;
+      }
+      // Match the sound and light burst to the moment the front face becomes visible.
+      // The existing Epic/Legendary sound assignment is retained.
+      playSyncedFile(card.level === 'Epic' ? 'legendary-magic.wav' : 'legendary-cinematic-impact.wav');
+      rareReveal(card.level);
+      if (card.level === 'Epic') burst('Legendary', tierInfo('Epic').color);
+      else burst(card.level);
+    };
+    requestAnimationFrame(impact);
+  }
   async function advance() {
     if (!teacher || busy || flying) return;
     if (!flipped) {
@@ -415,8 +481,10 @@
       $('advance').textContent = index === teacher.cards.length - 1 ? 'Lihat koleksi  →' : 'Kad seterusnya  →';
       $('reveal-hint').textContent = index === teacher.cards.length - 1 ? 'Semua kad telah dibuka' : 'Leret ke kiri atau tekan kad seterusnya';
       if (card.level === 'Epic') {
-        playFanfare(4); rareReveal('Epic'); burst('Legendary', tierInfo('Epic').color);
-      } else if (card.level === 'Legendary' || card.level === 'Mythic') {
+        syncCardImpact($('flip-stage').firstElementChild, card);
+      } else if (card.level === 'Legendary') {
+        syncCardImpact($('flip-stage').firstElementChild, card);
+      } else if (card.level === 'Mythic') {
         playFanfare(tierInfo(card.level).number); rareReveal(card.level); burst(card.level);
       } else { play(tierInfo(card.level).number); burst(card.level); }
       return;

@@ -21,7 +21,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3
 .brand .crest { width: 48px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 5px #0009); }
 .brand strong, .brand span { display: block; text-shadow: 0 2px 5px #000; }
 .brand strong { font-size: clamp(18px, 2vw, 27px); line-height: 1.18; }
-.brand span { font-size: clamp(12px, 1.4vw, 17px); color: #e9decd; }
+.brand span { font-size: clamp(12px, 1.4vw, 17px); line-height: 1.15; color: #e9decd; }
 .round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #b9a483a0; background: #111b31c9; color: #fff5df; display: grid; place-items: center; }
 .round:hover { background: #34243d; border-color: var(--gold); }
 .round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -192,7 +192,8 @@ h2 { font-size: clamp(27px, 4vw, 45px); font-variant: small-caps; margin: 10px 0
 .task-card .card-footer { font-size: 3.5cqw; padding-top: 0; }
 .task-card .card-footer img { height: 85%; width: auto; max-width: 7cqw; }
 .collection-screen { padding-bottom: 20px; }
-.collection-motto { margin-top: 4px; }
+#collection-count { margin-bottom: 0; }
+.collection-motto { margin-top: 3px; }
 .collection-note { max-width: 700px; margin: 24px auto 0; padding: 12px 10px; color: #d8cbb8; font-size: 12px; line-height: 1.5; text-align: center; }
 .collection-note span { color: var(--pale); margin-right: 3px; }
 .collection-screen h2 { margin-bottom: 0; }
