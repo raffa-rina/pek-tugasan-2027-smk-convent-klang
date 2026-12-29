@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080f21">
   <title>Pek Tugasan 2027 · SMK Convent Klang</title>
-  <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="responsive.css?v=3">
-  <script defer src="access-data.js"></script>
+  <link rel="stylesheet" href="styles.css?v=43">
+  <link rel="stylesheet" href="responsive.css?v=5">
+  <script defer src="access-data.js?v=2027-5"></script>
+  <script defer src="teacher-names.js?v=1"></script>
   <script defer src="card-png.js?v=1"></script>
-  <script defer src="app.js?v=41"></script>
+  <script defer src="app.js?v=52"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true"></div>
@@ -39,14 +40,23 @@
         <h1>Pek Tugasan <span>2027</span></h1>
       </div>
       <form id="pin-form" autocomplete="off">
+        <div id="name-step" class="name-entry">
+          <label for="login-name">Pilih nama guru</label>
+          <select id="login-name" required><option value="">Pilih nama anda</option></select>
+          <button id="name-next" class="gold" type="button">Seterusnya →</button>
+        </div>
+        <div id="pin-step" hidden>
+        <p id="selected-name"></p>
         <label for="pin">Masukkan <strong>4 digit terakhir IC</strong> cikgu</label>
         <div class="pin-boxes" aria-hidden="true"><i>–</i><i>–</i><i>–</i><i>–</i></div>
         <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="Empat digit terakhir IC" autocomplete="off" required>
         <button class="gold" type="submit"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Buka pek saya</button>
+        <button id="name-back" class="text-button" type="button">← Tukar nama</button>
+        </div>
         <p id="error" class="error" role="alert"></p>
       </form>
       <div class="rarity-key"><div class="key-title">✦ &nbsp; Tahap kad &nbsp; ✦</div><div id="legend" class="legend"></div></div>
-      <button id="demo-tip" class="text-button">Pratonton 2025 · Lihat PIN contoh</button>
+      <button id="demo-tip" class="text-button">Panduan penggunaan</button>
     </section>
     <section id="pack" class="screen pack-screen" hidden>
       <div class="ribbon" id="teacher-name"></div>
@@ -79,6 +89,7 @@
       <button id="restart" class="gold">Kembali ke skrin masuk</button>
       <footer class="collection-note"><span aria-hidden="true">ⓘ</span> Pek Tugasan ini merupakan medium pemudah cara sahaja. Buku Pengurusan Profesional kekal sebagai sumber rujukan rasmi.</footer>
     </section>
+    <div id="back-row" hidden><a id="back-link" href="#">← Kembali</a></div>
   </main>
   <dialog id="modal">
     <button id="close-modal" class="round close" aria-label="Tutup">×</button>

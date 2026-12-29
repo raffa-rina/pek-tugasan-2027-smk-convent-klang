@@ -5,7 +5,7 @@
     ['Common','#b5cedb'], ['Uncommon','#50dc99'], ['Rare','#47b7ff'],
     ['Epic','#c37aff'], ['Legendary','#ffc34e'], ['Mythic','#ff5268']
   ];
-  const fields = {pentadbiran:'Pentadbiran', kurikulum:'Kurikulum', hem:'Hal Ehwal Murid', kokurikulum:'Kokurikulum'};
+  const fields = {pentadbiran:'Pentadbiran', kurikulum:'Kurikulum', hem:'Hal Ehwal Murid', kokurikulum:'Kokurikulum', kelas:'Pengurusan Kelas', aset:'Aset & Kewangan', infrastruktur:'Infrastruktur', komuniti:'Hubungan Komuniti'};
   const crest = 'assets/ui/lambang-sekolah.png?v=2';
   const screens = ['login','pack','count','reveal','collection'];
   let teacher = null, index = 0, flipped = false, soundOn = true, audio = null;
@@ -71,6 +71,7 @@
   function show(name) {
     screens.forEach(id => { $(id).hidden = id !== name; });
     $('exit').hidden = name === 'login';
+    $('back-row').hidden = name === 'login';
     window.scrollTo({top:0, behavior:'instant'});
   }
   function tierInfo(level) {
@@ -204,10 +205,9 @@
   function help() {
     const content = document.createElement('div');
     content.append(
-      paragraph('Pratonton menggunakan tugasan daripada Buku Pengurusan 2025 untuk 10 guru. Reka bentuk ini disediakan untuk edisi 2027.'),
-      paragraph('PIN contoh pertama ialah 1234. PIN contoh seterusnya ialah 1235 hingga 1243 mengikut susunan 10 guru yang dipilih.'),
-      paragraph('Masukkan empat digit, koyak pek, kemudian balikkan setiap kad. Leret ke kiri atau gunakan butang untuk meneruskan.'),
-      paragraph('IC penuh tidak disimpan. PIN contoh menggunakan hash SHA-256 bergaram. Empat digit mudah diteka jika fail awam diperoleh, jadi kaedah ini mempunyai had privasi.')
+      paragraph('Masukkan nama penuh seperti dalam senarai guru, kemudian masukkan empat digit terakhir IC untuk membuka pek anda.'),
+      paragraph('Koyak pek, kemudian balikkan setiap kad. Leret ke kiri atau gunakan butang untuk meneruskan.'),
+      paragraph('IC penuh tidak disimpan. PIN menggunakan hash SHA-256 bergaram. Empat digit mudah diteka jika fail awam diperoleh, jadi kaedah ini mempunyai had privasi.')
     );
     modal('Maklumat pratonton', content);
   }
@@ -229,31 +229,61 @@
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2,'0')).join('');
   const enc = new TextEncoder();
+  function normaliseTeacherName(value) {
+    return value.normalize('NFKC').toLocaleUpperCase('ms-MY')
+      .replace(/\bBT\b/g, 'BINTI').replace(/[^\p{L}\p{N}]/gu, '');
+  }
+  for (const name of window.PEK_NAMES || []) {
+    const option = document.createElement('option');
+    option.value = name; option.textContent = name; $('login-name').append(option);
+  }
+  function loginStep(pinStep) {
+    $('name-step').hidden = pinStep; $('pin-step').hidden = !pinStep;
+    $('login-name').disabled = pinStep; $('pin').disabled = !pinStep;
+    $('pin').value = ''; updatePin();
+    if (pinStep) $('selected-name').textContent = $('login-name').value;
+  }
+  $('name-next').addEventListener('click', () => {
+    if (!$('login-name').value) { $('login-name').reportValidity(); return; }
+    loginStep(true);
+  });
+  $('name-back').addEventListener('click', () => loginStep(false));
+  loginStep(false);
   async function openRecord(pin) {
     if (!window.crypto?.subtle) throw new Error('Pelayar memerlukan sambungan setempat yang selamat.');
     const records = window.PEK_RECORDS;
     const hashes = await Promise.all(records.map(r => crypto.subtle.digest('SHA-256', enc.encode(r.salt + ':' + pin)).then(hex)));
-    const record = records[hashes.findIndex((hash, i) => hash === records[i].hash)];
-    if (!record) return null;
+    const matches = records.filter((record, i) => hashes[i] === record.hash);
+    if (!matches.length) return [];
     const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:enc.encode(record.salt), iterations:120000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-    const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(record.iv)}, key, bytes(record.data));
-    return JSON.parse(new TextDecoder().decode(clear));
+    return Promise.all(matches.map(async record => {
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:enc.encode(record.salt), iterations:120000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(record.iv)}, key, bytes(record.data));
+      return JSON.parse(new TextDecoder().decode(clear));
+    }));
+  }
+  function enterPack(record) {
+    teacher = record;
+    $('login-name').value = ''; loginStep(false);
+    setTeacherName('teacher-name', teacher.name, true);
+    opening = false; $('tear-area').classList.remove('open');
+    $('tear-area').style.setProperty('--rip','0px');
+    show('pack'); play(2);
   }
   $('pin-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (busy) return;
+    if ($('pin-step').hidden) { $('name-next').click(); return; }
+    const name = normaliseTeacherName($('login-name').value);
     const pin = $('pin').value;
+    if (!name) { $('error').textContent = 'Masukkan nama penuh dahulu.'; return; }
     if (!/^\d{4}$/.test(pin)) { $('error').textContent = 'Masukkan empat digit dahulu.'; return; }
     busy = true;
     try {
-      teacher = await openRecord(pin);
-      if (!teacher) { $('error').textContent = 'PIN tidak sepadan. Sila cuba lagi.'; return; }
-      $('pin').value = ''; updatePin();
-      setTeacherName('teacher-name', teacher.name, true);
-      opening = false; $('tear-area').classList.remove('open');
-      $('tear-area').style.setProperty('--rip','0px');
-      show('pack'); play(2);
+      const matches = await openRecord(pin);
+      const record = matches.find(item => normaliseTeacherName(item.name) === name);
+      if (!record) { $('error').textContent = 'Nama dan PIN tidak sepadan. Sila semak dan cuba lagi.'; return; }
+      enterPack(record);
     } catch (err) {
       $('error').textContent = 'Pek tidak dapat dibuka. Gunakan pratonton melalui localhost atau HTTPS.';
     } finally { busy = false; }
@@ -332,19 +362,22 @@
     meta.append(level,stars);
     const title = document.createElement('h3');
     const parts = card.title.split(/\s+(?:dalam\s+)?Jawatankuasa\s+/i);
-    if (parts.length === 2) {
-      const role = document.createElement('span'); role.className = 'role-title'; role.textContent = parts[0];
-      const committee = document.createElement('span'); committee.className = 'committee-title';
-      committee.textContent = 'JK ' + parts[1];
-      title.append(role, committee);
-    } else {
-      title.textContent = card.title;
+    const parenthesis = card.title.indexOf('(');
+    const role = document.createElement('span'); role.className = 'role-title';
+    role.textContent = parenthesis >= 0 ? card.title.slice(0, parenthesis).trim() : parts[0];
+    title.append(role);
+    const detail = parenthesis >= 0 ? card.title.slice(parenthesis).trim() :
+      (parts.length === 2 ? 'JK ' + parts[1] : '');
+    if (detail) {
+      const subtitle = document.createElement('span'); subtitle.className = 'committee-title';
+      subtitle.textContent = detail; title.append(subtitle);
     }
     const artFrame = document.createElement('div'); artFrame.className = 'art-frame';
-    const art = document.createElement('img'); art.className = 'art'; art.src = 'assets/bidang/' + card.field + '.webp'; art.alt = 'Ilustrasi ' + fields[card.field];
+    const art = document.createElement('img'); art.className = 'art'; art.src = 'assets/bidang/' + card.field + '.webp?v=2'; art.alt = 'Ilustrasi ' + fields[card.field];
     artFrame.append(art);
     const field = document.createElement('div'); field.className = 'field-label'; field.textContent = fields[card.field].toUpperCase();
-    const desc = document.createElement('p'); desc.textContent = card.description;
+    const unit = document.createElement('div'); unit.className = 'card-unit';
+    unit.textContent = card.unit || (parts.length === 2 ? 'JK ' + parts[1] : '—');
     const foot = document.createElement('div'); foot.className = 'card-footer';
     const school = document.createElement('span'); const logo = document.createElement('img'); logo.src = crest; logo.alt = '';
     school.append(logo, document.createTextNode('SMK Convent Klang'));
@@ -353,7 +386,7 @@
     reference.textContent = 'Rujukan: ' + card.reference.replace(/\bp\.\s*/gi, 'm/s ');
     const year = document.createElement('span'); year.textContent = 'Edisi 2027';
     edition.append(reference,year); foot.append(school,edition);
-    el.append(meta,title,artFrame,field,desc,foot);
+    el.append(meta,title,artFrame,field,unit,foot);
     return el;
   }
   function burst(level, color = null) {
@@ -599,9 +632,50 @@
     stopRareAudio();
     teacher = null; index = 0; flipped = false; opening = false;
     $('grid').replaceChildren(); $('flip-stage').replaceChildren(); $('fan').replaceChildren();
-    $('teacher-name').textContent = ''; $('pin').value = ''; updatePin(); show('login');
+    $('teacher-name').textContent = ''; $('login-name').value = ''; loginStep(false); show('login');
   }
   $('exit').addEventListener('click', reset);
   $('restart').addEventListener('click', reset);
+  $('back-link').addEventListener('click', e => {
+    e.preventDefault();
+    if (!$('pack').hidden) {
+      stopRareAudio();
+      $('login-name').value = teacher?.name || '';
+      teacher = null; opening = false;
+      loginStep(true);
+      show('login'); return;
+    }
+    if (!$('count').hidden) {
+      opening = false;
+      $('tear-area').classList.remove('open');
+      $('tear-area').querySelector('.pack-rise')?.remove();
+      show('pack'); return;
+    }
+    if (!$('reveal').hidden) {
+      if (flying) return;
+      stopRareAudio();
+      if (flipped) { prepareCard(); return; }
+      if (index > 0) {
+        index--; prepareCard();
+        flipped = true;
+        $('flip-stage').firstElementChild.classList.add('flipped');
+        $('reveal-title').textContent = teacher.cards[index].level;
+        $('advance').textContent = index === teacher.cards.length - 1 ? 'Lihat koleksi  →' : 'Kad seterusnya  →';
+        $('reveal-hint').textContent = 'Leret ke kiri atau tekan kad seterusnya';
+        return;
+      }
+      show('count'); return;
+    }
+    if (!$('collection').hidden && teacher) {
+      index = teacher.cards.length - 1;
+      prepareCard();
+      flipped = true;
+      $('flip-stage').firstElementChild.classList.add('flipped');
+      $('reveal-title').textContent = teacher.cards[index].level;
+      $('advance').textContent = 'Lihat koleksi  →';
+      $('reveal-hint').textContent = 'Semua kad telah dibuka';
+      show('reveal');
+    }
+  });
   show('login');
 })();
