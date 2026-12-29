@@ -41,7 +41,13 @@
     } else box.append(label);
     requestAnimationFrame(fitTeacherNames);
   }
-  window.addEventListener('resize', fitTeacherNames);
+  let lastViewportWidth = document.documentElement.clientWidth;
+  window.addEventListener('resize', () => {
+    const width = document.documentElement.clientWidth;
+    if (width === lastViewportWidth) return;
+    lastViewportWidth = width;
+    fitTeacherNames(); scheduleFit();
+  });
   function fitCardText() {
     document.querySelectorAll('.task-card').forEach(card => {
       if (!card.clientWidth) return;
@@ -61,9 +67,19 @@
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(fitCardText);
   }
-  window.addEventListener('resize', scheduleFit);
   if (window.ResizeObserver) {
-    const observer = new ResizeObserver(scheduleFit);
+    const widths = new WeakMap();
+    const observer = new ResizeObserver(entries => {
+      let changed = false;
+      for (const entry of entries) {
+        const width = Math.round(entry.contentRect.width);
+        if (widths.get(entry.target) !== width) {
+          widths.set(entry.target, width);
+          if (width > 0) changed = true;
+        }
+      }
+      if (changed) scheduleFit();
+    });
     observer.observe($('flip-stage'));
     observer.observe($('grid'));
     observer.observe($('modal'));
@@ -211,7 +227,14 @@
     );
     modal('Maklumat pratonton', content);
   }
-  $('info').addEventListener('click', help);
+  $('open-collection').addEventListener('click', () => {
+    if (!teacher) {
+      show('login');
+      ($('pin-step').hidden ? $('login-name') : $('pin')).focus();
+      return;
+    }
+    if ($('collection').hidden) collect(true);
+  });
   $('demo-tip').addEventListener('click', help);
   $('close-modal').addEventListener('click', () => $('modal').close());
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').close(); });
@@ -563,7 +586,7 @@
     if (swipe !== null && swipe - e.changedTouches[0].clientX > 55 && flipped) advance();
     swipe = null;
   }, {passive:true});
-  function collect() {
+  function collect(direct = false) {
     $('collection-name').textContent = teacher.name.toLocaleUpperCase('ms-MY');
     $('collection-count').textContent = teacher.cards.length + ' kad tugasan · mengikut bidang';
     const grid = $('grid'); grid.replaceChildren(); grid.classList.remove('flight');
@@ -608,7 +631,7 @@
     });
     const origin = $('flip-stage').getBoundingClientRect();
     show('collection'); play(5);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && Element.prototype.animate) {
+    if (!direct && origin.width > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches && Element.prototype.animate) {
       [...grid.querySelectorAll('.task-card')].forEach((target, n) => {
         const dest = target.getBoundingClientRect();
         const copy = target.cloneNode(true);

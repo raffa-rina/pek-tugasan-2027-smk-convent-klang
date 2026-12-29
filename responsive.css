@@ -1,5 +1,21 @@
 /* Susun atur mengikut ruang skrin, termasuk mod landskap dan ruang selamat iOS. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.collection-nav { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 6px 10px; border-radius: 23px; border: 1px solid #b9a483a0; background: #111b31c9; color: #fff5df; font-size: 12px; font-weight: 650; }
+.collection-nav svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.collection-nav:hover { background: #34243d; border-color: var(--gold); }
+@media (max-width: 650px) {
+  .collection-nav { min-height: 39px; padding: 4px 7px; gap: 3px; font-size: 10px; line-height: 1.05; }
+  .collection-nav svg { width: 17px; height: 17px; }
+  .collection-nav span { max-width: 49px; }
+}
+/* Keep phone layouts steady when browser address bars expand or collapse. */
+@media (max-width: 650px) {
+  .world { top: 0; bottom: auto; height: 100vh; height: 100lvh; }
+  .hero { height: clamp(150px, 30vh, 260px); height: clamp(150px, 30svh, 260px); }
+  .fan { height: clamp(225px, 43vh, 380px); height: clamp(225px, 43svh, 380px); }
+  .pin-boxes i { height: clamp(43px, 7svh, 62px); }
+  dialog { max-height: calc(100svh - 24px); }
+}
 .brand { min-width: 0; }
 .brand .crest, .topbar nav, .topbar .round { flex-shrink: 0; }
 .brand strong, .brand span { overflow-wrap: anywhere; }
@@ -80,4 +96,10 @@ dialog {
   .pack-screen .ribbon, .pack-screen .gold, .pack-screen .hint, .count-screen .ornament, .count-screen h2, .count-screen .gold { grid-column: 1; margin: 0 auto; }
   .pack-screen .tear-area { grid-column: 2; grid-row: 1 / 4; width: min(72%,198px,calc((100dvh - 75px) * .66)); margin: 0 auto; }
   .count-screen .fan { grid-column: 2; grid-row: 1 / 4; height: clamp(145px,50dvh,280px); margin: 0 auto; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .login-screen .hero { height: clamp(125px,36svh,220px); }
+  .reveal-screen .flip-stage { width: min(100%,300px,max(190px,calc((100svh - 75px) * .72))); }
+  .pack-screen .tear-area { width: min(72%,198px,calc((100svh - 75px) * .66)); }
+  .count-screen .fan { height: clamp(145px,50svh,280px); }
 }
