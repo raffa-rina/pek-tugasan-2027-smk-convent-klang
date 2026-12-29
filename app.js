@@ -235,7 +235,6 @@
     }
     if ($('collection').hidden) collect(true);
   });
-  $('demo-tip').addEventListener('click', help);
   $('close-modal').addEventListener('click', () => $('modal').close());
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').close(); });
   function updatePin() {

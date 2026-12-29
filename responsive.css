@@ -86,7 +86,7 @@ dialog {
   .login-screen .hero { grid-column: 1; grid-row: 1; height: clamp(125px,36dvh,220px); }
   .login-screen .title-wrap { grid-column: 2; grid-row: 1; }
   .login-screen h1 { font-size: clamp(28px,5vw,42px); margin-bottom: 4px; }
-  .login-screen #pin-form { grid-column: 2; grid-row: 2 / 4; }
+  .login-screen #pin-form { grid-column: 2; grid-row: 1 / 4; }
   .login-screen .rarity-key { grid-column: 1; grid-row: 2; margin: 0; }
   .login-screen .text-button { grid-column: 1; grid-row: 3; margin: 0; }
   .reveal-screen { display: grid; grid-template-columns: minmax(130px,.85fr) minmax(180px,1fr); align-items: center; gap: 8px 20px; max-width: 700px; }
