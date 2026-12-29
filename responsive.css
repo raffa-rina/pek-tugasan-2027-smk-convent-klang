@@ -123,3 +123,4 @@ dialog {
 .login-screen #login-name { display: block; margin-inline: auto; text-align: center; text-align-last: center; }
 .login-screen .rarity-key { width: min(100%, 440px); margin: 19px auto 0; }
 .login-screen .legend { width: 100%; justify-content: center; justify-items: center; }
+.login-screen:has(#name-step[hidden]) .login-note { display: none; }
