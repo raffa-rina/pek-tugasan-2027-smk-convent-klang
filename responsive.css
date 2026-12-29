@@ -103,3 +103,22 @@ dialog {
   .pack-screen .tear-area { width: min(72%,198px,calc((100svh - 75px) * .66)); }
   .count-screen .fan { height: clamp(145px,50svh,280px); }
 }
+/* Center the login illustration, form and card tiers on the same axis. */
+.login-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: min(100%, 530px);
+  margin-inline: auto;
+  gap: 0;
+  text-align: center;
+}
+.login-screen .hero { width: 100%; flex: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.login-screen .hero-pack { grid-area: 1 / 1; align-self: center; justify-self: center; }
+.login-screen .halo { grid-area: 1 / 1; align-self: center; justify-self: center; }
+.login-screen #pin-form { width: min(100%, 370px); margin-inline: auto; justify-items: stretch; text-align: center; }
+.login-screen .name-entry { width: 100%; text-align: center; }
+.login-screen #login-name { display: block; margin-inline: auto; text-align: center; text-align-last: center; }
+.login-screen .rarity-key { width: min(100%, 440px); margin: 19px auto 0; }
+.login-screen .legend { width: 100%; justify-content: center; justify-items: center; }
