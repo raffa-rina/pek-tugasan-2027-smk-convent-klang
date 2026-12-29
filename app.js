@@ -298,11 +298,18 @@
     $('pin').value = ''; updatePin();
     if (pinStep) $('selected-name').textContent = $('login-name').value;
   }
+  $('login-name').addEventListener('pointerdown', () => play(2));
+  $('login-name').addEventListener('change', () => {
+    if ($('login-name').value) play(2);
+  });
+  $('login-name').addEventListener('keydown', e => {
+    if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) play(2);
+  });
   $('name-next').addEventListener('click', () => {
     if (!$('login-name').value) { $('login-name').reportValidity(); return; }
-    loginStep(true);
+    play(2); loginStep(true);
   });
-  $('name-back').addEventListener('click', () => loginStep(false));
+  $('name-back').addEventListener('click', () => { play(2); loginStep(false); });
   loginStep(false);
   async function openRecord(pin) {
     if (!window.crypto?.subtle) throw new Error('Pelayar memerlukan sambungan setempat yang selamat.');
@@ -323,7 +330,7 @@
     setTeacherName('teacher-name', teacher.name, true);
     opening = false; $('tear-area').classList.remove('open');
     $('tear-area').style.setProperty('--rip','0px');
-    show('pack'); play(2);
+    show('pack');
   }
   $('pin-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -333,6 +340,7 @@
     const pin = $('pin').value;
     if (!name) { $('error').textContent = 'Masukkan nama penuh dahulu.'; return; }
     if (!/^\d{4}$/.test(pin)) { $('error').textContent = 'Masukkan empat digit dahulu.'; return; }
+    play(2);
     busy = true;
     try {
       const matches = await openRecord(pin);
