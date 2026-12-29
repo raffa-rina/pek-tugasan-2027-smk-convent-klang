@@ -115,7 +115,7 @@ dialog {
   text-align: center;
   padding-top: 24px;
 }
-.login-screen .hero { width: 100%; flex: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.login-screen .hero { width: 100%; flex: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr); margin-bottom: 12px; }
 .login-screen .hero-pack { grid-area: 1 / 1; align-self: center; justify-self: center; }
 .login-screen .halo { grid-area: 1 / 1; align-self: center; justify-self: center; }
 .login-screen #pin-form { width: min(100%, 370px); margin-inline: auto; justify-items: stretch; text-align: center; }

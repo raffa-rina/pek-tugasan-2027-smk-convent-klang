@@ -116,7 +116,8 @@
         osc.type = 'sine';
         osc.frequency.value = 440 * Math.pow(2, notes[i] / 12);
         gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(.09, start + .025);
+        const toneGain = Math.min(.18, .09 * toneVolume);
+        gain.gain.linearRampToValueAtTime(toneGain, start + .025);
         gain.gain.exponentialRampToValueAtTime(.001, start + .38);
         osc.connect(gain); gain.connect(audio.destination);
         osc.start(start); osc.stop(start + .4);
@@ -143,11 +144,43 @@
     });
   }
   const decodedSync = new Map();
+  const soundVolumes = new Map();
+  let toneVolume = 1;
+  let soundLevelsReady = false;
+  function soundLoudness(buffer) {
+    const samples = Array.from({length:buffer.numberOfChannels}, (_, i) => buffer.getChannelData(i));
+    const block = Math.max(1, Math.round(buffer.sampleRate * .1));
+    const energies = [];
+    for (let start = 0; start < buffer.length; start += block) {
+      const end = Math.min(start + block, buffer.length);
+      let sum = 0;
+      for (const channel of samples) {
+        for (let i = start; i < end; i++) sum += channel[i] * channel[i];
+      }
+      energies.push(sum / ((end - start) * samples.length));
+    }
+    const peak = Math.max(...energies);
+    if (!peak) return 0;
+    const active = energies.filter(e => e >= peak * .01);
+    return Math.sqrt(active.reduce((a,b) => a+b, 0) / active.length);
+  }
   function primeSyncAudio() {
     prepareSyncAudio();
     syncBuffers.forEach((promise, file) => promise.then(buffer => {
       if (buffer) decodedSync.set(file, buffer);
     }));
+    if (soundLevelsReady) return;
+    soundLevelsReady = true;
+    Promise.all([syncBuffers.get('pek-plastik.mp3'), ...syncBuffers.values()]).then(([reference]) => {
+      if (!reference) return;
+      const target = soundLoudness(reference);
+      if (!target) return;
+      for (const [file, buffer] of decodedSync) {
+        const loudness = soundLoudness(buffer);
+        if (loudness) soundVolumes.set(file, Math.max(.25, Math.min(4, target / loudness)));
+      }
+      toneVolume = Math.max(.5, Math.min(2, target / .064));
+    });
   }
   function stopRareAudio() {
     if (syncedSource) {
@@ -165,7 +198,7 @@
       if (!buffer) { playFile(file, rate); return; }
       stopRareAudio();
       const source = ctx.createBufferSource(), gain = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
-      source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = 1.45;
+      source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = 1.45 * (soundVolumes.get(file) || 1);
       limiter.threshold.value = -12; limiter.knee.value = 8; limiter.ratio.value = 4;
       limiter.attack.value = .003; limiter.release.value = .18;
       source.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
@@ -194,7 +227,7 @@
       }
       const ctx = audioEngine(), source = ctx.createMediaElementSource(rareAudio);
       const gain = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
-      gain.gain.value = 1.45;
+      gain.gain.value = 1.45 * (soundVolumes.get(file) || 1);
       limiter.threshold.value = -12; limiter.knee.value = 8;
       limiter.ratio.value = 4; limiter.attack.value = .003; limiter.release.value = .18;
       source.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
