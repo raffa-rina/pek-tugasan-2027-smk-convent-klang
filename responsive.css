@@ -113,6 +113,7 @@ dialog {
   margin-inline: auto;
   gap: 0;
   text-align: center;
+  padding-top: 24px;
 }
 .login-screen .hero { width: 100%; flex: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .login-screen .hero-pack { grid-area: 1 / 1; align-self: center; justify-self: center; }
